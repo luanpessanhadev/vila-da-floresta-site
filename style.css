@@ -853,3 +853,42 @@ blockquote footer {
 }
 .bio-rodape p { margin: 0; }
 .bio-rodape a { color: var(--texto-suave); }
+
+/* ---------- Aviso de cookies (LGPD) ---------- */
+
+.aviso-cookies {
+  position: fixed;
+  left: clamp(1rem, 2.5vw, 1.75rem);
+  right: clamp(1rem, 2.5vw, 1.75rem);
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  z-index: 80;
+  max-width: 34rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  box-shadow: 0 12px 32px rgba(37, 62, 44, 0.14);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--texto);
+}
+.aviso-cookies p { margin: 0 0 0.9rem; }
+.aviso-cookies-acoes { display: flex; gap: 0.6rem; justify-content: flex-end; }
+.aviso-cookies button {
+  min-height: 2.6rem;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--floresta);
+  background: transparent;
+  color: var(--floresta);
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.aviso-cookies .aviso-cookies-aceitar { background: var(--terra-texto); border-color: var(--terra-texto); color: var(--branco); }
+.aviso-cookies button:hover { opacity: 0.88; }
+
+/* com o aviso aberto, o botão do WhatsApp sai de cena para não ficar por baixo */
+body:has(.aviso-cookies) .whatsapp { display: none; }
+
+.link-discreto { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
