@@ -16,22 +16,46 @@ const MEDICAO = {
 
   let carregado = false;
 
+  // Consent Mode v2 (modo avançado): a tag do Google carrega sempre, em modo restrito
+  // (sem cookies e sem identificação) até o aceite
+  const iniciarGoogle = () => {
+    const idGoogle = MEDICAO.googleAds || MEDICAO.googleAnalytics;
+    if (!idGoogle || window.gtag) return;
+    const estado = lerEscolha() === 'aceito' ? 'granted' : 'denied';
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      ad_storage: estado,
+      ad_user_data: estado,
+      ad_personalization: estado,
+      analytics_storage: estado,
+      wait_for_update: 500
+    });
+    window.gtag('set', 'url_passthrough', true); // mantém o clique do anúncio rastreável sem cookies
+    window.gtag('js', new Date());
+    if (MEDICAO.googleAnalytics) window.gtag('config', MEDICAO.googleAnalytics, { anonymize_ip: true });
+    if (MEDICAO.googleAds) window.gtag('config', MEDICAO.googleAds);
+
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + idGoogle;
+    document.head.appendChild(s);
+  };
+  iniciarGoogle();
+
   const carregarFerramentas = () => {
     if (carregado) return;
     carregado = true;
 
-    // Uma única tag do Google para Analytics e Ads
-    const idGoogle = MEDICAO.googleAnalytics || MEDICAO.googleAds;
-    if (idGoogle) {
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      if (MEDICAO.googleAnalytics) window.gtag('config', MEDICAO.googleAnalytics, { anonymize_ip: true });
-      if (MEDICAO.googleAds) window.gtag('config', MEDICAO.googleAds);
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + idGoogle;
-      document.head.appendChild(s);
+    // No aceite, o Google sai do modo restrito
+    if (window.gtag) {
+      window.gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted'
+      });
     }
 
     if (MEDICAO.clarity) {
@@ -46,7 +70,6 @@ const MEDICAO = {
 
   // Registra um evento nas ferramentas que estiverem ligadas
   const registrar = (nome, detalhes = {}) => {
-    if (!carregado) return;
     if (window.gtag) window.gtag('event', nome, detalhes);
     if (window.clarity) window.clarity('event', nome);
   };
@@ -69,7 +92,7 @@ const MEDICAO = {
     const link = event.target.closest('a[href]');
     if (link) {
       const nome = classificar(link);
-      if (nome === 'clique_whatsapp' && carregado && window.gtag && MEDICAO.conversaoWhatsapp) {
+      if (nome === 'clique_whatsapp' && window.gtag && MEDICAO.conversaoWhatsapp) {
         window.gtag('event', 'conversion', { send_to: MEDICAO.conversaoWhatsapp, transport_type: 'beacon' });
       }
       if (nome) {
